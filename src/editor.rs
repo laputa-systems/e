@@ -28,7 +28,7 @@ mod movement;
 
 use caret_edits::PlannedCaretEdit;
 const SCROLL_LINES: usize = 3;
-const ESCAPE_TIMEOUT: Duration = Duration::from_millis(100);
+const ESCAPE_TIMEOUT: Duration = Duration::from_millis(250);
 
 fn auto_close_char(c: char, lang_name: Option<&str>) -> Option<char> {
     match c {
