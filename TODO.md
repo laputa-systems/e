@@ -1,5 +1,5 @@
 Prefix: EDIT
-Next: 12
+Next: 13
 ### EDIT-9 · P3 · The save symlink test fails when TMPDIR is relative
 
 - **Area:** test isolation
@@ -25,5 +25,14 @@ Next: 12
 - **Problem:** The DSLP-8 regression writes ESC, sleeps 20 ms, then writes `[CX`. On hosted macOS CI (run 44649416152, PR #39) it saved `[CXabc` instead of `aXbc`: the editor flushed ESC on its 100 ms timeout, so the runner delayed the second write past the window. Locally and on #38's CI it passed. The test asserts a wall-clock race, so a loaded runner can fail it without a product defect.
 - **Recommendation:** Make the fragment boundary deterministic without a wall-clock race, for example by waiting until the editor has consumed the lone ESC before the second write, or by exercising the reader with a controllable timeout below the PTY layer; keep a test that fails on the pre-DSLP-8 read-boundary flush.
 - **Fix with:** deslop
+- **Effort:** S
+
+### EDIT-12 · P3 · Terminal version output omits the owned maintainer footer
+
+- **Area:** Owned-tool CLI
+- **Where:** `src/main.rs`; `tests/help.rs`; `498264d6b3bc`; https://github.com/joshuarli/usr/blob/d90ae42ca55055ff4a665b861168ac77ee87feb9/dotfiles/base/.agents/standards/design-cli.md#owned-tools
+- **Problem:** The provenance-verified macOS installation returned success for `e --version` with stdout on a pseudoterminal. Its version response lacked the exact owned maintainer line. The redirected response also had no footer. Terminal version output is a support discovery path.
+- **Recommendation:** Recheck the current built commands. Share the primary-help footer with the terminal version path. Add a PTY assertion for one exact footer and a redirected-output regression assertion. Preserve machine version and protocol output, existing version selectors, and other meanings of -v.
+- **Fix with:** none
 - **Effort:** S
 
