@@ -2,7 +2,7 @@
 
 Build with `make build`; run unit and E2E tests with `cargo test --locked` (`cargo test --test e2e` runs E2E only); check with `cargo clippy --locked --all-targets --all-features -- --deny warnings`.
 
-The roadmap, [docs/roadmap.md](docs/roadmap.md), holds all current and future work; its Status is the resume point.
+The roadmap, [docs/roadmap.md](docs/roadmap.md), holds current and future work.
 
 ## Invariants
 
@@ -22,21 +22,20 @@ The roadmap, [docs/roadmap.md](docs/roadmap.md), holds all current and future wo
 - Edit: `cargo test --locked <test-name>` selects a focused case; cost varies.
   Change: `cargo test --locked --test e2e <test-name>` selects a PTY scenario.
   Full: `make test CI_TEST_MODE=hosted` runs locked unit and PTY tests; a warm
-  short-path run took 7.68 s. Deep absolute TMPDIR, one test thread: base and
-  candidate PTY runs took 51.14 s and 50.22 s, each with 13 DSLP-6 failures.
+  short-path run took 7.68 s. A relative `TMPDIR` fails one save test (EDIT-9).
   `make test-ci` selects the release binary through `E_TEST_BINARY`.
 - `make lint` took 2m 01s under load; hosted Clippy also enables all features.
   Two single-mutant trials took 498.42 s combined on one runner.
 - Save: `file_io::tests::test_write_replaces_single_link_without_changing_open_reader`,
   `test_write_keeps_mode_and_follows_symlink`, `test_write_hard_linked_file_stays_linked`,
   `tests/e2e/file_fidelity.rs`, `save_quit.rs`, and `external_changes.rs` cover
-  replacement, links, mode, bytes, cleanup, and conflicts. Xattrs: DSLP-7.
+  replacement, links, mode, bytes, cleanup, and conflicts. Xattrs: `file_io::tests::test_write_warns_when_xattr_cannot_be_set`.
 - Undo: `tests/e2e/undo.rs`, `persistent_undo.rs`, and
   `document::tests::test_apply_batch_records_one_group_and_undoes_all_edits`.
   Terminal restoration: `tests/e2e/terminal_lifecycle.rs` covers exit and four
   signals; fatal signals remain unverified.
 - Input: `input::tests::test_utf8_ground_decodes_to_one_char`, `test_arrows`,
-  and `test_paste`; split escape sequences: DSLP-8. Search: `find::tests`,
+  and `test_paste`; split escape sequences: `tests/e2e/movement.rs` (timing-sensitive, EDIT-11). Search: `find::tests`,
   `tests/e2e/find_replace.rs`, and `test_replace_all_refuses_invalid_utf8`.
 - CLI: `tests/help.rs` covers help and argument exit codes;
   `tests/e2e/startup_inputs.rs` covers stdin and invalid file exit paths.

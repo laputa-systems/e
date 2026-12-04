@@ -34,5 +34,5 @@ enables Linux prctl markers for separate syscall tracing; it is instrumented and
 should not be compared to an uninstrumented timing run.
 
 `benches/baseline.json` is an older macOS arm64 baseline; its names differ from
-current workloads and no target or CI gate compares it. See DSLP-10 for the
+current workloads and no target or CI gate compares it. See EDIT-10 for the
 missing journey, comparison and attribution evidence.
