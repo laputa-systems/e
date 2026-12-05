@@ -13,8 +13,8 @@ libc = { version = "0.2" }
 rustix = { package = "laputa-rustix", version = "=1.1.6", registry = "stuff-native", features = ["termios", "fs"] }
 
 [dev-dependencies]
-rustybench = "0.5"
-laputa-ptytest = "0.4.0"
+rustybench = "0.6"
+laputa-ptytest = "0.5.0"
 quickcheck = { version = "1", default-features = false }
 
 [[bench]]
