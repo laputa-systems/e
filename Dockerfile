@@ -90,11 +90,11 @@ ENV PATH="/opt/llvm-musl/bin:/root/.cargo/bin:$PATH" \
     CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang" \
     CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="/opt/llvm-musl/bin/clang"
 
-RUN rustup toolchain install nightly-2026-09-15 \
-    --target x86_64-unknown-linux-musl \
-    --target aarch64-unknown-linux-musl \
-    --component rust-src \
-    --component llvm-tools-preview
+COPY rust-toolchain.toml /opt/e/rust-toolchain.toml
+RUN cd /opt/e && rustup install \
+    && active="$(rustup show active-toolchain)" \
+    && rustup default "${active%% *}" \
+    && rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 
 # Host proc-macro links search rustc's target library directory for CRT
 # startup objects. Keep those objects available there without changing the
@@ -105,12 +105,8 @@ RUN host_target="$(rustc -vV | awk '/^host:/ {print $2}')" \
         ln -sf "/usr/lib/e-crt/$host_target/$obj" "$host_libdir/$obj"; \
     done
 
-# Host proc-macro crates are dynamically linked while Cargo builds. Make the
-# Alpine libc and libgcc_s names visible in rustc's musl host target directory.
-RUN host_libdir="$(rustc --print target-libdir)" \
-    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so" \
-    && ln -sf /usr/lib/libgcc_s.so.1 "$host_libdir/libgcc_s.so.1" \
-    && ln -sf /usr/lib/libc.so "$host_libdir/libc.so"
+RUN ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
+    && clang -x c /dev/null -shared -nostdlib --ld-path=/opt/mold/bin/mold -L/usr/lib -lgcc_s -o /dev/null
 
 RUN cat > /usr/local/bin/musl-cargo <<'EOF' \
     && chmod +x /usr/local/bin/musl-cargo
