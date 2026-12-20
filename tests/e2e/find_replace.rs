@@ -209,31 +209,15 @@ fn find_reports_total_count_not_viewport() {
     e.ctrl('f');
     e.type_text("needle");
     e.enter();
-    let cl = e.command_line();
-    assert!(
-        cl.contains("match 1 of 3"),
-        "should show match 1 of 3, got: {cl}"
-    );
+    e.wait_for_command_line("match 1 of 3");
     // Navigate to next match
     e.key(Key::Down);
-    let cl = e.command_line();
-    assert!(
-        cl.contains("match 2 of 3"),
-        "after down, should show match 2 of 3, got: {cl}"
-    );
+    e.wait_for_command_line("match 2 of 3");
     // Navigate to next match
     e.key(Key::Down);
-    let cl = e.command_line();
-    assert!(
-        cl.contains("match 3 of 3"),
-        "after second down, should show match 3 of 3, got: {cl}"
-    );
+    e.wait_for_command_line("match 3 of 3");
     // Navigate backward
     e.key(Key::Up);
-    let cl = e.command_line();
-    assert!(
-        cl.contains("match 2 of 3"),
-        "after up, should show match 2 of 3, got: {cl}"
-    );
+    e.wait_for_command_line("match 2 of 3");
     e.escape();
 }
