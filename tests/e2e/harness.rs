@@ -395,6 +395,14 @@ impl TestEditor {
         }
     }
 
+    /// A redraw can arrive in several output events, so one `wait` may still
+    /// see the previous command line.
+    pub(crate) fn wait_for_command_line(&mut self, expected: &str) {
+        self.wait_until(Duration::from_secs(5), |e| {
+            e.command_line().contains(expected)
+        });
+    }
+
     pub(crate) fn send_raw(&mut self, bytes: &[u8]) {
         if let Some(recording) = &mut self.recording {
             recording.push('i', bytes);
