@@ -1,6 +1,6 @@
 `e` is a single-file terminal editor in Rust for macOS and Linux.
 
-Build with `make build`; run unit and E2E tests with `cargo test --locked` (`cargo test --test e2e` runs E2E only); check with `cargo clippy --locked --all-targets --all-features -- --deny warnings`.
+Build with `make build`; run unit and E2E tests with `cargo test --locked` (`cargo test --test e2e` runs E2E only); check with `cargo check --locked --all-targets --all-features`.
 
 The roadmap, [docs/roadmap.md](docs/roadmap.md), holds current and future work.
 
@@ -24,7 +24,7 @@ The roadmap, [docs/roadmap.md](docs/roadmap.md), holds current and future work.
   Full: `make test CI_TEST_MODE=hosted` runs locked unit and PTY tests; a warm
   short-path run took 7.68 s. A relative `TMPDIR` fails one save test (EDIT-9).
   `make test-ci` selects the release binary through `E_TEST_BINARY`.
-- `make lint` took 2m 01s under load; hosted Clippy also enables all features.
+- `make lint` took 2m 01s under load; the hosted check also enables all features.
   Two single-mutant trials took 498.42 s combined on one runner.
 - Save: `file_io::tests::test_write_replaces_single_link_without_changing_open_reader`,
   `test_write_keeps_mode_and_follows_symlink`, `test_write_hard_linked_file_stays_linked`,

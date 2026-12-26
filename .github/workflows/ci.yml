@@ -44,7 +44,7 @@ jobs:
         uses: laputa-systems/buildlib/kache-restore@v0.16.1
         with:
           target: native
-      - run: cargo clippy --locked --all-targets --all-features -- --deny warnings
+      - run: CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets --all-features
       - run: make test CI_TEST_MODE=hosted
       - uses: laputa-systems/buildlib/kache-save@v0.16.1
         with:

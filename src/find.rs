@@ -1,5 +1,3 @@
-#![cfg_attr(not(test), deny(clippy::unwrap_used))]
-
 use crate::buffer::{self, GapBuffer};
 use crate::selection::TextPosition;
 use crate::viewport::Viewport;

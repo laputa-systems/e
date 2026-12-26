@@ -260,7 +260,6 @@ impl Renderer {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn render(
         &mut self,
         out: &mut impl Write,
@@ -1040,7 +1039,6 @@ impl Renderer {
 
     /// Check if a logical line needs re-rendering based on what changed since
     /// the previous frame. Only valid when `can_skip` is true (no edits, no find).
-    #[allow(clippy::too_many_arguments)]
     fn line_needs_render(
         &self,
         line: usize,
@@ -1211,8 +1209,7 @@ mod tests {
     use super::*;
 
     // Mirrors `Renderer::render`'s full signature so every render path is
-    // exercised; clippy's arity cap does not apply to this thin adapter.
-    #[allow(clippy::too_many_arguments)]
+    // exercised.
     fn render_test(
         r: &mut Renderer,
         output: &mut Vec<u8>,

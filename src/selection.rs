@@ -164,7 +164,6 @@ impl CaretSet {
     }
 
     // Never empty, so an `is_empty` would only invite dead branches.
-    #[allow(clippy::len_without_is_empty)]
     pub fn len(&self) -> usize {
         self.carets.len()
     }

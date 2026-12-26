@@ -134,7 +134,6 @@ fn make_realistic_python_bytes(target_bytes: usize) -> Vec<u8> {
     buffer
 }
 
-#[allow(clippy::too_many_arguments)]
 fn render_editor_frame(
     renderer: &mut Renderer,
     buffer: &mut GapBuffer,
