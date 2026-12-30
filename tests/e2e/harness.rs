@@ -355,16 +355,27 @@ impl TestEditor {
         self.capture_output();
     }
 
-    /// Wait for one editor output event. The public tests assert the resulting
-    /// semantic row/cell state; a legitimate no-op input is allowed to remain
-    /// silent instead of being turned into a timing failure.
+    /// Wait for the frame the editor draws after each input. One read of the
+    /// terminal can end inside a frame, so read on until the frame closes.
     pub(crate) fn wait(&mut self) {
         let deadline = self.terminal.deadline(OUTPUT_WAIT);
-        // A timeout only means the input was a no-op: the output arrives
-        // within milliseconds when there is any, so a generous deadline costs
-        // time only for inputs that legitimately stay silent.
-        let _ = self.terminal.wait_for_output(deadline);
+        while let Ok(true) = self.terminal.wait_for_output(deadline) {
+            if !self.terminal.synchronized_update_pending() {
+                break;
+            }
+        }
         self.capture_output();
+    }
+
+    /// Whether the editor writes anything within `period` without input.
+    pub(crate) fn draws_within(&mut self, period: Duration) -> bool {
+        let deadline = self.terminal.deadline(period);
+        self.terminal.wait_for_output(deadline).expect("watch editor output")
+    }
+
+    /// Close the terminal as if its window had gone away.
+    pub(crate) fn close_terminal(&mut self) {
+        self.terminal.hangup();
     }
 
     pub(crate) fn wait_until<F>(&mut self, timeout: Duration, mut ready: F)

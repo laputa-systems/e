@@ -97,3 +97,11 @@ fn sigint_restores_the_terminal_and_releases_the_lock() {
 fn sigquit_restores_the_terminal_and_releases_the_lock() {
     assert_signal_restores_terminal(3);
 }
+
+/// The shell ignores SIGHUP, so only the closed terminal can end the editor.
+#[test]
+fn closing_the_terminal_ends_the_editor() {
+    let mut e = TestEditor::in_shell(&[]);
+    e.close_terminal();
+    e.wait_for_exit();
+}
