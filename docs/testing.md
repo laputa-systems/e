@@ -1,6 +1,6 @@
 # Testing
 
-Run all unit and integration tests with `cargo test --locked`. Run only the PTY E2E suite with `cargo test --test e2e`. `make test-ci` selects the existing release binary through `E_TEST_BINARY` and runs tests against it.
+Run all unit and integration tests with `cargo test --locked`. Run only the PTY E2E suite with `cargo test --test e2e`. `make release` builds the release binary and runs the tests against it through `E_TEST_BINARY`.
 
 ## PTY harness
 
