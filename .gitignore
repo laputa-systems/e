@@ -1,4 +1,6 @@
 /target
+/e-*-linux-musl-static
+/e-*-apple-darwin
 .DS_Store
 .roam/
 tests/e2e/recordings
