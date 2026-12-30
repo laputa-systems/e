@@ -7,7 +7,7 @@
   },
   "title": "End-to-end tests can read a frame drawn before their key was handled",
   "priority": "P2",
-  "state": "open",
+  "state": "closed",
   "problem": "The event loop writes a full frame every 50 ms even when nothing changed, and the input thread passes on one event at a time, so a frame can also show part of one read. `TestEditor::wait` returns on the next output, which may be either of those. On one CPU 10 of 12 runs of the end-to-end suite failed, in ten different tests. In CI it failed `undo::multiple_undo_redo_steps` and `find_replace::replace_all_whole_file` in the first two attempts of Actions run 52683597683.",
   "recommendation": "Draw only after input, a resize or an expired status message, and pass each read on as one batch. Then wait in the harness until the frame closes.",
   "done_when": [
@@ -19,5 +19,10 @@
     "src/editor.rs",
     "tests/e2e/harness.rs",
     "tests/e2e/undo.rs"
-  ]
+  ],
+  "resolution": "done",
+  "completion": {
+    "revision": "f32c36422e718439781b48046791bb05affeae07",
+    "verified": "Twenty consecutive runs of the end-to-end suite pinned to one CPU passed all 167 tests; 10 of 12 failed before the fix. editing::draws_only_after_input sees no output from an idle editor. terminal_lifecycle::closing_the_terminal_ends_the_editor passes, and fails without the fix."
+  }
 }
