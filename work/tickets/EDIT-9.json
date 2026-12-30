@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/e",
+    "id": "EDIT-9"
+  },
+  "title": "The save symlink test fails when TMPDIR is relative",
+  "priority": "P3",
+  "state": "open",
+  "problem": "With TMPDIR=.work/tmp, test_write_keeps_mode_and_follows_symlink fails with ENOENT: its symlink target includes the relative temporary directory and is interpreted relative to the link's parent. scratch_dir (src/file_io.rs:1703) still builds on std::env::temp_dir without absolutizing, so the failure is unchanged. The long-path status clipping recorded in DSLP-6 was since fixed by PR #36, so that motive for the relative scratch path no longer applies. Where: src/file_io.rs:1269 (test_write_keeps_mode_and_follows_symlink), src/file_io.rs:1703 (scratch_dir builds on std::env::temp_dir).",
+  "recommendation": "Build the symlink fixture from an absolute target or a target relative to the link's parent, and check that the fixture points to the file before exercising save.",
+  "scope": [
+    "src/file_io.rs"
+  ]
+}
