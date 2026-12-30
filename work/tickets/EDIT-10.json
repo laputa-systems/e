@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/e",
+    "id": "EDIT-10"
+  },
+  "title": "Establish representative editor performance and attribution evidence",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Component workflows lack end-to-end startup and terminal latency, correctness and completed-work oracles, representative fixture diversity, host-gated interleaved comparisons, and process-wide CPU, memory and I/O attribution. The checked-in baseline names differ from the present harness and no gate compares it. No performance regression is demonstrated.",
+  "recommendation": "Add a PTY startup and edit journey with output checks; establish matched interleaved baselines and a host gate, and document separate sampling, allocation and syscall profiling for attribution.",
+  "scope": [
+    "benches/bench.rs",
+    "benches/baseline.json",
+    "docs/benchmarks.md"
+  ]
+}

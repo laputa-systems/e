@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/e",
+    "id": "EDIT-11"
+  },
+  "title": "The split-escape PTY test is timing-sensitive on hosted macOS",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The DSLP-8 regression writes ESC, sleeps 20 ms, then writes `[CX`. On hosted macOS CI (run 44649416152, PR #39) it saved `[CXabc` instead of `aXbc`: the editor flushed ESC on its bare-Escape timeout (100 ms at the time; widened to 250 ms in src/editor.rs:31 by 63e47cc, which left the test itself unchanged), so the runner delayed the second write past the window. Locally and on #38's CI it passed. The test still asserts a wall-clock race, so a loaded runner can fail it without a product defect. Where: tests/e2e/movement.rs:4 (split_escape_sequence_moves_right_before_typing).",
+  "recommendation": "Make the fragment boundary deterministic without a wall-clock race, for example by waiting until the editor has consumed the lone ESC before the second write, or by exercising the reader with a controllable timeout below the PTY layer; keep a test that fails on the pre-DSLP-8 read-boundary flush.",
+  "scope": [
+    "tests/e2e/movement.rs"
+  ]
+}

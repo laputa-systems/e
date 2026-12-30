@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/e",
+    "id": "EDIT-12"
+  },
+  "title": "Terminal version output omits the owned maintainer footer",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The provenance-verified macOS installation returned success for `e --version` with stdout on a pseudoterminal. Its version response lacked the exact owned maintainer line. The redirected response also had no footer. Terminal version output is a support discovery path. Where: `src/main.rs` (Invocation::Version prints `e <version>` with no footer, run() ~line 202); `tests/help.rs` (built_binary_help_has_owned_tool_footer pins footer-absent `--version` output); https://github.com/joshuarli/usr/blob/d90ae42ca55055ff4a665b861168ac77ee87feb9/dotfiles/base/.agents/standards/design-cli.md#owned-tools.",
+  "recommendation": "Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Note: tests/help.rs now pins footer-absent `--version` output, so the fix must update that assertion too.",
+  "scope": [
+    "src/main.rs",
+    "tests/help.rs"
+  ]
+}
