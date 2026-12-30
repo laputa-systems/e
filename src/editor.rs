@@ -258,8 +258,7 @@ impl Editor {
     fn event_loop(&mut self) -> io::Result<()> {
         let mut stdout = io::stdout();
 
-        let (tx, rx) = mpsc::channel::<EditorEvent>();
-        let tx_input = tx.clone();
+        let (tx, rx) = mpsc::channel::<Vec<EditorEvent>>();
         let use_tty = self.piped_stdin;
         std::thread::spawn(move || {
             let mut reader = if use_tty {
@@ -296,10 +295,8 @@ impl Editor {
                             return;
                         }
                         if Instant::now() >= deadline {
-                            for event in parser.flush_incomplete() {
-                                if tx_input.send(event).is_err() {
-                                    return;
-                                }
+                            if tx.send(parser.flush_incomplete()).is_err() {
+                                return;
                             }
                             break;
                         }
@@ -308,14 +305,12 @@ impl Editor {
                 match reader.read(&mut buf) {
                     Ok(0) => break,
                     Ok(n) => {
-                        for &b in &buf[..n] {
-                            if let Some(ev) = parser.advance(b)
-                                && tx_input.send(ev).is_err()
-                            {
-                                return;
-                            }
+                        let events: Vec<_> = buf[..n].iter().filter_map(|&b| parser.advance(b)).collect();
+                        if !events.is_empty() && tx.send(events).is_err() {
+                            return;
                         }
                     }
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                     Err(_) => break,
                 }
             }
@@ -324,6 +319,7 @@ impl Editor {
         crate::signal::register_sigwinch()?;
         crate::signal::register_termination()?;
 
+        let mut redraw = true;
         while self.running {
             if crate::signal::termination_requested() {
                 return Err(io::Error::new(
@@ -336,6 +332,7 @@ impl Editor {
                 && let Ok((w, h)) = input::terminal_size()
             {
                 self.resize_view(w, h);
+                redraw = true;
             }
 
             // Expire status messages after 3 seconds
@@ -344,24 +341,29 @@ impl Editor {
             {
                 self.status_message.clear();
                 self.status_time = None;
+                redraw = true;
             }
 
-            self.draw(&mut stdout)?;
+            if std::mem::take(&mut redraw) {
+                self.draw(&mut stdout)?;
+            }
 
             match rx.recv_timeout(Duration::from_millis(50)) {
-                Ok(ev) => {
-                    self.dispatch_event(ev);
+                Ok(events) => {
                     // Drain all pending events before re-rendering so bursts
                     // (e.g. rapid scroll wheel) coalesce into a single frame.
-                    while self.running {
-                        match rx.try_recv() {
-                            Ok(ev) => self.dispatch_event(ev),
-                            Err(_) => break,
+                    for ev in events.into_iter().chain(rx.try_iter().flatten()) {
+                        self.dispatch_event(ev);
+                        if !self.running {
+                            break;
                         }
                     }
+                    redraw = true;
                 }
                 Err(mpsc::RecvTimeoutError::Timeout) => {}
-                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "terminal closed"));
+                }
             }
         }
 

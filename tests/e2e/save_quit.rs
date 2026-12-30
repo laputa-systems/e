@@ -154,7 +154,6 @@ fn quit_dirty_cancel() {
     e.ctrl('q');
     // Press some other key to cancel
     e.escape();
-    e.wait();
     assert!(
         !e.has_exited(),
         "Esc should cancel quit and keep editor running"

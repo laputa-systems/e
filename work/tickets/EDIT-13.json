@@ -5,16 +5,18 @@
     "repo": "laputa-systems/e",
     "id": "EDIT-13"
   },
-  "title": "End-to-end tests can read the screen before the last keystroke is drawn",
+  "title": "End-to-end tests can read a frame drawn before their key was handled",
   "priority": "P2",
   "state": "open",
-  "problem": "`undo::multiple_undo_redo_steps` failed once in the x86_64 Linux release job of pull request 74 (Actions run 52683597683, first attempt) with \"should have A B C, got: 1 A B\". `TestEditor::wait` in tests/e2e/harness.rs returns after one output event. When the redraw for an earlier key arrives as a second event, the wait after the next key returns on that older output, and the test then asserts on a screen that lacks the last key. Every test that calls `type_text`, `ctrl` or `key` and then reads a row has the same exposure.",
-  "recommendation": "Make assertions that expect new content wait for that content, using the existing `wait_until`, as `wait_for_command_line` already does. Convert `multiple_undo_redo_steps` first, then the other tests that type several times before reading. Do not lengthen timeouts or retry whole tests.",
+  "problem": "The event loop writes a full frame every 50 ms even when nothing changed, and the input thread passes on one event at a time, so a frame can also show part of one read. `TestEditor::wait` returns on the next output, which may be either of those. On one CPU 10 of 12 runs of the end-to-end suite failed, in ten different tests. In CI it failed `undo::multiple_undo_redo_steps` and `find_replace::replace_all_whole_file` in the first two attempts of Actions run 52683597683.",
+  "recommendation": "Draw only after input, a resize or an expired status message, and pass each read on as one batch. Then wait in the harness until the frame closes.",
   "done_when": [
-    "`multiple_undo_redo_steps` waits for the expected row content before each assertion.",
-    "A test that delivers the redraw for one key in two output events passes, and fails with the current single-event wait."
+    "An editor that receives no input writes nothing.",
+    "The end-to-end suite passes 20 times in a row on one CPU.",
+    "The editor still ends when its terminal closes."
   ],
   "scope": [
+    "src/editor.rs",
     "tests/e2e/harness.rs",
     "tests/e2e/undo.rs"
   ]

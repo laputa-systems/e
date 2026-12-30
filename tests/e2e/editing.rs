@@ -1,6 +1,13 @@
 use super::harness::*;
 
 #[test]
+fn draws_only_after_input() {
+    let mut e = TestEditor::new(&[]);
+    e.type_text("hello");
+    assert!(!e.draws_within(std::time::Duration::from_millis(300)), "an idle editor wrote to the terminal");
+}
+
+#[test]
 fn type_characters() {
     let mut e = TestEditor::new(&[]);
     e.type_text("hello world");
