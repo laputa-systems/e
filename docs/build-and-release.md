@@ -10,4 +10,4 @@ Cargo resolves dependencies including `laputa-hi-lite = "0.4"` through the `stuf
 
 ## Release workflow
 
-The manual GitHub Actions release workflow builds macOS arm64 and Linux x86_64/aarch64 binaries, tests them, and publishes a pre-release. `tasks/build.xsh` rejects a Linux binary with an ELF interpreter or shared-library dependency. The CI workflow runs `cargo check` and tests on pushes to `main` and on pull requests.
+The manual GitHub Actions release workflow builds macOS arm64 and Linux x86_64/aarch64 binaries, tests them, and publishes a pre-release. Buildlib, which links the Linux binaries, rejects one with an ELF interpreter or shared-library dependency. The CI workflow runs `cargo check` and tests on pushes to `main` and on pull requests.
